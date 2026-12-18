@@ -9,13 +9,16 @@ export async function GET(request) {
     const owner = await requireAuthenticatedOwner(request);
     const repo = getRepository();
 
-    const [contexts, entries, sessions, promotions, auditEvents] = await Promise.all([
-      repo.listContextsByOwner(owner.uid),
-      repo.listEntriesByOwner(owner.uid),
-      repo.listSessionsByOwner(owner.uid),
-      repo.listPromotionRequestsByOwner(owner.uid),
-      repo.listAuditEventsByOwner(owner.uid, 200),
-    ]);
+    const [contexts, entries, sessions, promotions, auditEvents, importBatches, importedConversations] =
+      await Promise.all([
+        repo.listContextsByOwner(owner.uid),
+        repo.listEntriesByOwner(owner.uid),
+        repo.listSessionsByOwner(owner.uid),
+        repo.listPromotionRequestsByOwner(owner.uid),
+        repo.listAuditEventsByOwner(owner.uid, 200),
+        repo.listImportBatchesByOwner(owner.uid, 10),
+        repo.listImportedConversationsByOwner(owner.uid, 50),
+      ]);
 
     const activeSessions = sessions.filter((s) => s.status === 'active');
     const isolationEvents = auditEvents.filter((e) => e.allowed === false);
@@ -30,8 +33,19 @@ export async function GET(request) {
         activeSessions: activeSessions.length,
         isolationEvents: isolationEvents.length,
         pendingPromotions: pendingPromotions.length,
+        totalImports: importBatches.length,
+        importedConversations: importedConversations.length,
       },
       activeSessions: activeSessions.slice(0, 5),
+      recentConversations: sessions.slice(0, 5).map((s) => ({
+        id: s.id,
+        label: s.label,
+        lockedContextPath: s.lockedContextPath,
+        status: s.status,
+        messageCount: Array.isArray(s.messages) ? s.messages.length : 0,
+        updatedAt: s.updatedAt || s.createdAt,
+      })),
+      recentImports: importBatches.slice(0, 5),
       recentActivity: auditEvents.slice(0, 12),
     });
   } catch (err) {

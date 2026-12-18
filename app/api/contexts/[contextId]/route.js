@@ -35,3 +35,18 @@ export async function PATCH(request, { params }) {
     return handleApiError(err);
   }
 }
+
+export async function DELETE(request, { params }) {
+  try {
+    const owner = await requireAuthenticatedOwner(request);
+    const { contextId } = await params;
+    const service = new ContextService(getRepository());
+    const result = await service.deleteContext({
+      ownerId: owner.uid,
+      contextId,
+    });
+    return NextResponse.json(result);
+  } catch (err) {
+    return handleApiError(err);
+  }
+}

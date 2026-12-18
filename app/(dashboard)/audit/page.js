@@ -8,7 +8,7 @@ import { EventStatusBadge } from '@/components/security/StatusBadge';
 export default function AuditPage() {
   const { apiFetch } = useAuth();
   const [events, setEvents] = useState([]);
-  const [filterMode, setFilterMode] = useState('all'); // all | denied | allowed
+  const [filterMode, setFilterMode] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -39,16 +39,16 @@ export default function AuditPage() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-navy-900">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-100">
             Activity &amp; Security Audit
           </h1>
-          <p className="text-sm text-slate-600 mt-0.5">
-            Immutable audit trail of context creations, locked sessions, authorized retrievals, denied probes, and promotions.
+          <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Immutable audit trail of context lifecycle, locked sessions, imports/exports, authorized retrievals, denied probes, and promotions.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-md border border-slate-200 bg-white p-0.5 text-xs">
+          <div className="inline-flex rounded-md border border-slate-800 bg-[#0c1322] p-0.5 text-xs">
             {[
               { id: 'all', label: `All (${events.length})` },
               {
@@ -63,10 +63,10 @@ export default function AuditPage() {
               <button
                 key={tab.id}
                 onClick={() => setFilterMode(tab.id)}
-                className={`rounded px-2.5 py-1 font-medium ${
+                className={`rounded px-2.5 py-1 font-medium transition-colors ${
                   filterMode === tab.id
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-slate-600 hover:bg-slate-50'
+                    ? 'bg-emerald-600 text-white'
+                    : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {tab.label}
@@ -75,7 +75,7 @@ export default function AuditPage() {
           </div>
           <button
             onClick={loadEvents}
-            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-[#0c1322] px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh
@@ -84,15 +84,15 @@ export default function AuditPage() {
       </div>
 
       {error && (
-        <div className="rounded-md border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-800">
+        <div className="rounded-md border border-rose-500/40 bg-rose-950/50 px-4 py-2.5 text-xs text-rose-200">
           {error}
         </div>
       )}
 
-      <div className="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="border-b border-slate-200 px-4 py-3 flex items-center justify-between text-xs text-slate-600">
-          <span className="font-semibold text-navy-900 flex items-center gap-1.5">
-            <ShieldCheck className="h-4 w-4 text-indigo-600" />
+      <div className="rounded-xl border border-slate-800 bg-[#0c1322] shadow-sm overflow-hidden">
+        <div className="border-b border-slate-800 px-4 py-3 flex items-center justify-between text-xs text-slate-400">
+          <span className="font-semibold text-slate-100 flex items-center gap-1.5">
+            <ShieldCheck className="h-4 w-4 text-emerald-400" />
             Recorded Security &amp; Lifecycle Events
           </span>
           <span className="flex items-center gap-1 text-[11px]">
@@ -102,8 +102,8 @@ export default function AuditPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-xs">
-            <thead className="bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-slate-800 text-xs">
+            <thead className="bg-[#080d18] text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               <tr>
                 <th className="px-4 py-2.5">Timestamp</th>
                 <th className="px-4 py-2.5">Event</th>
@@ -111,29 +111,29 @@ export default function AuditPage() {
                 <th className="px-4 py-2.5">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-slate-800/80">
               {loading ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-6 text-center text-slate-500">
+                  <td colSpan={4} className="px-4 py-6 text-center text-slate-400">
                     Loading audit events...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-6 text-center text-slate-500">
+                  <td colSpan={4} className="px-4 py-6 text-center text-slate-400">
                     No matching audit events recorded.
                   </td>
                 </tr>
               ) : (
                 filtered.map((evt) => (
-                  <tr key={evt.id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                  <tr key={evt.id} className="hover:bg-slate-900/40">
+                    <td className="px-4 py-3 font-mono text-[11px] text-slate-400 whitespace-nowrap">
                       {new Date(evt.createdAt).toLocaleString()}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <EventStatusBadge allowed={evt.allowed} eventType={evt.eventType} />
                     </td>
-                    <td className="px-4 py-3 font-mono text-[11px] text-slate-700">
+                    <td className="px-4 py-3 font-mono text-[11px] text-emerald-300">
                       <div>{evt.contextPath || '—'}</div>
                       {evt.targetContextPath && (
                         <div className="text-slate-400">
@@ -141,7 +141,7 @@ export default function AuditPage() {
                         </div>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-slate-700 max-w-md">
+                    <td className="px-4 py-3 text-slate-300 max-w-md">
                       {evt.reason}
                     </td>
                   </tr>

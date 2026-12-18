@@ -132,6 +132,7 @@ export function AuthProvider({ children }) {
         system,
         loading,
         apiFetch,
+        getAuthHeaders,
         refreshAuth,
         signInDemo,
         signOut,

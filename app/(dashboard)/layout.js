@@ -17,10 +17,10 @@ export default function DashboardLayout({ children }) {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="text-center space-y-2">
-          <div className="h-7 w-7 mx-auto animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
-          <div className="text-xs font-medium text-slate-500">
+      <div className="min-h-screen flex items-center justify-center bg-[#070b14]">
+        <div className="text-center space-y-2.5">
+          <div className="h-7 w-7 mx-auto animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" />
+          <div className="text-xs font-medium text-slate-400">
             Verifying Context Fabric owner boundary...
           </div>
         </div>

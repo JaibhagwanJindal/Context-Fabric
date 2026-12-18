@@ -4,13 +4,17 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   FolderTree,
-  Lock,
+  FileText,
+  Upload,
+  Download,
+  MessageSquareCode,
   ShieldAlert,
   ArrowUpRight,
-  UserCheck,
   Activity,
   Sparkles,
   RefreshCw,
+  Plus,
+  Lock,
 } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { EventStatusBadge } from '@/components/security/StatusBadge';
@@ -53,11 +57,14 @@ export default function OverviewPage() {
 
   if (loading) {
     return (
-      <div className="space-y-4">
-        <div className="h-8 w-48 rounded bg-slate-200 animate-pulse" />
+      <div className="space-y-5">
+        <div className="h-28 rounded-xl bg-[#0d1424] border border-slate-800 animate-pulse" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-24 rounded-lg bg-white border border-slate-200 animate-pulse" />
+            <div
+              key={i}
+              className="h-24 rounded-lg bg-[#0d1424] border border-slate-800 animate-pulse"
+            />
           ))}
         </div>
       </div>
@@ -70,123 +77,162 @@ export default function OverviewPage() {
     activeSessions: 0,
     isolationEvents: 0,
     pendingPromotions: 0,
+    totalImports: 0,
+    importedConversations: 0,
   };
+
+  const recentConversations = data?.recentConversations || [];
+  const recentImports = data?.recentImports || [];
+  const recentActivity = data?.recentActivity || [];
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-navy-900">
-            Infrastructure Overview
-          </h1>
-          <p className="text-sm text-slate-600 mt-0.5">
-            Live telemetry from your Context Fabric directory, active Context Locks, and authorization boundaries.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {metrics.totalContexts === 0 && (
-            <button
-              onClick={handleSeedDemo}
-              disabled={seeding}
-              className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+      {/* Hero Banner */}
+      <div className="rounded-xl border border-slate-800 bg-gradient-to-r from-[#0c1526] via-[#0b1b26] to-[#0a211f] p-5 sm:p-6 shadow-lg">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-950/60 px-2.5 py-0.5 text-[11px] font-mono text-emerald-300">
+              <Lock className="h-3 w-3" />
+              YOUR CONTEXT. YOUR CONTROL.
+            </div>
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-100">
+              Context Fabric Overview
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl">
+              Portable human-owned context infrastructure. Organise hierarchical knowledge, import AI history, chat inside server-enforced Context Locks, and export anywhere.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {metrics.totalContexts === 0 && (
+              <button
+                onClick={handleSeedDemo}
+                disabled={seeding}
+                className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-950/60 px-3 py-2 text-xs font-medium text-amber-200 hover:bg-amber-900/60 disabled:opacity-50"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                {seeding ? 'Seeding...' : 'Seed Demo Hierarchy'}
+              </button>
+            )}
+            <Link
+              href="/import"
+              className="inline-flex items-center gap-1.5 rounded-md border border-teal-600/50 bg-teal-950/60 px-3 py-2 text-xs font-medium text-teal-200 hover:bg-teal-900/70 transition-colors"
             >
-              <Sparkles className="h-3.5 w-3.5" />
-              {seeding ? 'Seeding...' : 'Seed Demo Hierarchy'}
+              <Upload className="h-3.5 w-3.5" />
+              Quick Import
+            </Link>
+            <Link
+              href="/explorer?new=1"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-[#0d1424] px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5 text-emerald-400" />
+              Create Context
+            </Link>
+            <Link
+              href="/chat"
+              className="inline-flex items-center gap-1.5 rounded-md bg-gradient-to-r from-teal-600 to-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:from-teal-500 hover:to-emerald-500 transition-all shadow-sm"
+            >
+              <MessageSquareCode className="h-3.5 w-3.5" />
+              Open AI Workspace
+            </Link>
+            <button
+              onClick={loadOverview}
+              title="Refresh overview metrics"
+              className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-[#0d1424] p-2 text-xs text-slate-300 hover:bg-slate-800"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
             </button>
-          )}
-          <button
-            onClick={loadOverview}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Refresh
-          </button>
+          </div>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded-lg border border-rose-500/40 bg-rose-950/40 px-4 py-3 text-xs text-rose-200">
           {error}
         </div>
       )}
 
-      {/* Real Metrics Grid */}
+      {/* Real Telemetry Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <MetricCard
           label="Total Contexts"
           value={metrics.totalContexts}
-          sub={`${metrics.totalEntries} stored entries`}
+          sub="Hierarchical owner folders"
           icon={FolderTree}
-          accent="indigo"
+          accent="emerald"
         />
         <MetricCard
-          label="Active Identity"
-          value={data?.owner?.displayName?.split(' ')[0] || 'Owner'}
-          sub={data?.owner?.email || ''}
-          icon={UserCheck}
+          label="Total Context Entries"
+          value={metrics.totalEntries}
+          sub={`${metrics.importedConversations} archived imports`}
+          icon={FileText}
           accent="teal"
-          isText
         />
         <MetricCard
-          label="Active Context Sessions"
+          label="Recent Imports"
+          value={metrics.totalImports}
+          sub="Committed import batches"
+          icon={Upload}
+          accent="mint"
+        />
+        <MetricCard
+          label="AI Workspace Sessions"
           value={metrics.activeSessions}
-          sub="Server-bound locks"
-          icon={Lock}
-          accent="indigo"
+          sub={`${recentConversations.length} recent conversations`}
+          icon={MessageSquareCode}
+          accent="emerald"
         />
         <MetricCard
-          label="Context Isolation Events"
+          label="Isolation Events"
           value={metrics.isolationEvents}
-          sub="Denied cross-context reads"
+          sub={`${metrics.pendingPromotions} pending promotions`}
           icon={ShieldAlert}
           accent={metrics.isolationEvents > 0 ? 'rose' : 'slate'}
         />
-        <MetricCard
-          label="Pending Promotions"
-          value={metrics.pendingPromotions}
-          sub="Awaiting owner review"
-          icon={ArrowUpRight}
-          accent="amber"
-        />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Active Context Sessions + Critical Demo Shortcuts */}
-        <div className="space-y-6">
-          <div className="rounded-lg border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-              <h2 className="text-sm font-semibold text-navy-900 flex items-center gap-2">
-                <Lock className="h-4 w-4 text-indigo-600" />
-                Active Context Lock Sessions
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Recent Conversations + Recent Imports */}
+        <div className="lg:col-span-5 space-y-6">
+          {/* Recent Conversations */}
+          <div className="rounded-xl border border-slate-800 bg-[#0c1322] shadow-sm">
+            <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+                <MessageSquareCode className="h-4 w-4 text-emerald-400" />
+                Recent AI Workspace Conversations
               </h2>
               <Link
-                href="/lock"
-                className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                href="/chat"
+                className="text-xs font-medium text-emerald-300 hover:text-emerald-200"
               >
-                Manage
+                Open Workspace
               </Link>
             </div>
-            <div className="divide-y divide-slate-100">
-              {(data?.activeSessions || []).length === 0 ? (
-                <div className="p-4 text-xs text-slate-500">
-                  No active Context Lock sessions. Create one in Context Lock or AI Context Chat.
+            <div className="divide-y divide-slate-800/80">
+              {recentConversations.length === 0 ? (
+                <div className="p-5 text-xs text-slate-400">
+                  No conversations yet. Start a context-locked session in AI Workspace.
                 </div>
               ) : (
-                data.activeSessions.map((sess) => (
-                  <div key={sess.id} className="p-4 flex items-center justify-between gap-3">
+                recentConversations.map((sess) => (
+                  <div key={sess.id} className="p-3.5 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-navy-900 truncate">
+                      <div className="text-xs font-semibold text-slate-100 truncate">
                         {sess.label}
                       </div>
-                      <div className="font-mono text-[11px] text-indigo-700 mt-0.5 truncate">
-                        {sess.lockedContextPath}
+                      <div className="flex items-center gap-2 mt-0.5 text-[11px]">
+                        <span className="font-mono text-emerald-300 truncate">
+                          {sess.lockedContextPath}
+                        </span>
+                        <span className="text-slate-500">•</span>
+                        <span className="text-slate-400">{sess.messageCount} msgs</span>
                       </div>
                     </div>
                     <Link
                       href={`/chat?sessionId=${encodeURIComponent(sess.id)}`}
-                      className="shrink-0 rounded border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                      className="shrink-0 rounded border border-slate-700 bg-[#080d18] px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:border-emerald-500/40 hover:text-emerald-200"
                     >
-                      Open Chat
+                      Resume
                     </Link>
                   </div>
                 ))
@@ -194,73 +240,117 @@ export default function OverviewPage() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-indigo-200 bg-indigo-50/60 p-4 space-y-2.5">
-            <div className="text-xs font-semibold uppercase tracking-wider text-indigo-800">
-              Critical Live Demo Playbook
-            </div>
-            <p className="text-xs text-slate-700 leading-relaxed">
-              Verify server-side Context Lock live with <strong>Client A</strong> (Project Aurora, ₹5 lakh) and <strong>Client B</strong> (Project Beacon, ₹8 lakh).
-            </p>
-            <div className="flex flex-wrap gap-2 pt-1">
+          {/* Recent Imports */}
+          <div className="rounded-xl border border-slate-800 bg-[#0c1322] shadow-sm">
+            <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+                <Upload className="h-4 w-4 text-teal-400" />
+                Recent Imports
+              </h2>
               <Link
-                href="/chat"
-                className="inline-flex items-center gap-1 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+                href="/import"
+                className="text-xs font-medium text-emerald-300 hover:text-emerald-200"
               >
-                Launch Gemini Demo
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-              <Link
-                href="/promotions"
-                className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-white px-3 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-50"
-              >
-                Review Promotions
+                Import Context
               </Link>
             </div>
+            <div className="divide-y divide-slate-800/80">
+              {recentImports.length === 0 ? (
+                <div className="p-5 text-xs text-slate-400 space-y-2">
+                  <div>No exports imported yet.</div>
+                  <Link
+                    href="/import"
+                    className="inline-flex items-center gap-1 text-emerald-300 hover:text-emerald-200 font-medium"
+                  >
+                    Upload ChatGPT, JSON, or Markdown export
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              ) : (
+                recentImports.map((imp) => (
+                  <div key={imp.id} className="p-3.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-xs font-medium text-slate-100 truncate">
+                        {imp.fileName}
+                      </div>
+                      <div className="text-[11px] text-slate-400 mt-0.5 truncate">
+                        <span className="font-mono text-teal-300">{imp.sourcePlatform}</span> →{' '}
+                        <span className="font-mono text-slate-300">
+                          {imp.destinationContextPath}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="shrink-0 rounded border border-slate-700 bg-[#080d18] px-2 py-0.5 font-mono text-[10px] text-emerald-300">
+                      +{imp.entryCount} entries
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* Portable Export Quick Card */}
+          <div className="rounded-xl border border-teal-800/50 bg-gradient-to-br from-[#0b1723] to-[#0a1d1c] p-4 flex items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-semibold text-emerald-200">
+                Portable Context Export
+              </div>
+              <div className="text-[11px] text-slate-300 mt-0.5">
+                Download authorized folders or entries as JSON or Markdown anytime.
+              </div>
+            </div>
+            <Link
+              href="/export"
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-950/70 px-3 py-1.5 text-xs font-medium text-emerald-200 hover:bg-emerald-900/70"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export
+            </Link>
           </div>
         </div>
 
-        {/* Recent Activity Feed */}
-        <div className="lg:col-span-2 rounded-lg border border-slate-200 bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-            <h2 className="text-sm font-semibold text-navy-900 flex items-center gap-2">
-              <Activity className="h-4 w-4 text-teal-600" />
-              Recent Authorization & Context Activity
+        {/* Recent Context Activity */}
+        <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-[#0c1322] shadow-sm">
+          <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+              <Activity className="h-4 w-4 text-emerald-400" />
+              Recent Context &amp; Authorization Activity
             </h2>
             <Link
               href="/audit"
-              className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+              className="text-xs font-medium text-emerald-300 hover:text-emerald-200"
             >
               Full Audit Log
             </Link>
           </div>
-          <div className="divide-y divide-slate-100">
-            {(data?.recentActivity || []).length === 0 ? (
-              <div className="p-6 text-center text-xs text-slate-500">
+          <div className="divide-y divide-slate-800/80">
+            {recentActivity.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-400">
                 No audit events recorded yet.
               </div>
             ) : (
-              data.recentActivity.map((evt) => (
+              recentActivity.map((evt) => (
                 <div
                   key={evt.id}
-                  className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-900/40"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <EventStatusBadge allowed={evt.allowed} eventType={evt.eventType} />
                       {evt.contextPath && (
-                        <span className="font-mono text-[11px] text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">
+                        <span className="font-mono text-[11px] text-slate-300 bg-[#080d18] border border-slate-800 px-1.5 py-0.5 rounded">
                           {evt.contextPath}
                         </span>
                       )}
                       {evt.targetContextPath && (
-                        <span className="font-mono text-[11px] text-slate-500">
+                        <span className="font-mono text-[11px] text-slate-400">
                           → {evt.targetContextPath}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-700">{evt.reason}</p>
+                    <p className="text-xs text-slate-300">{evt.reason}</p>
                   </div>
-                  <div className="text-[11px] font-mono text-slate-400 shrink-0">
+                  <div className="text-[11px] font-mono text-slate-500 shrink-0">
                     {new Date(evt.createdAt).toLocaleTimeString()}
                   </div>
                 </div>
@@ -273,31 +363,27 @@ export default function OverviewPage() {
   );
 }
 
-function MetricCard({ label, value, sub, icon: Icon, accent, isText = false }) {
+function MetricCard({ label, value, sub, icon: Icon, accent }) {
   const accentStyles = {
-    indigo: 'text-indigo-600 bg-indigo-50 border-indigo-100',
-    teal: 'text-teal-600 bg-teal-50 border-teal-100',
-    rose: 'text-rose-600 bg-rose-50 border-rose-100',
-    amber: 'text-amber-600 bg-amber-50 border-amber-100',
-    slate: 'text-slate-600 bg-slate-100 border-slate-200',
+    emerald: 'text-emerald-400 bg-emerald-950/70 border-emerald-500/30',
+    teal: 'text-teal-300 bg-teal-950/70 border-teal-500/30',
+    mint: 'text-emerald-200 bg-emerald-900/40 border-emerald-400/30',
+    rose: 'text-rose-400 bg-rose-950/70 border-rose-500/30',
+    slate: 'text-slate-300 bg-slate-800/70 border-slate-700',
   };
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-slate-500">{label}</span>
+    <div className="rounded-xl border border-slate-800 bg-[#0c1322] p-4 shadow-sm hover:border-slate-700 transition-colors">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-slate-400">{label}</span>
         <span className={`rounded-md border p-1.5 ${accentStyles[accent] || accentStyles.slate}`}>
           <Icon className="h-3.5 w-3.5" />
         </span>
       </div>
-      <div
-        className={`mt-2 font-semibold tracking-tight text-navy-900 ${
-          isText ? 'text-lg truncate' : 'text-2xl'
-        }`}
-      >
+      <div className="mt-2 text-2xl font-semibold tracking-tight text-slate-100">
         {value}
       </div>
-      <div className="mt-1 text-[11px] text-slate-500 truncate">{sub}</div>
+      <div className="mt-1 text-[11px] text-slate-400 truncate">{sub}</div>
     </div>
   );
 }
