@@ -1,0 +1,61 @@
+{
+  "skills": {
+    "cloud-run-basics": {
+      "commit": "1e8630bf5fe8696d46c786df52b66ad46bb7220c",
+      "computedHash": "22569bd006d4691dea55dca8b2862af731805019a79e2d106926345649f0d13f",
+      "skillPath": "skills/cloud/cloud-run-basics/SKILL.md",
+      "source": "google/skills",
+      "sourceType": "github"
+    },
+    "firebase-basics": {
+      "commit": "1e8630bf5fe8696d46c786df52b66ad46bb7220c",
+      "computedHash": "e39850101ae5605de4312e3f25a7b1fe517733cdc86b7a9d8c51296cb78e3cc0",
+      "skillPath": "skills/cloud/firebase-basics/SKILL.md",
+      "source": "google/skills",
+      "sourceType": "github"
+    },
+    "gemini-api": {
+      "commit": "1e8630bf5fe8696d46c786df52b66ad46bb7220c",
+      "computedHash": "69ef8face8bd1e0b47c9dc6212dc68fae21935d55b706911e6de4c22c160e355",
+      "skillPath": "skills/cloud/gemini-api/SKILL.md",
+      "source": "google/skills",
+      "sourceType": "github"
+    },
+    "google-cloud-recipe-auth": {
+      "commit": "1e8630bf5fe8696d46c786df52b66ad46bb7220c",
+      "computedHash": "5b4c2b3d310e3d4ecadc2241adce63fefcb2ae0875501652e2a120ddfd45b1cc",
+      "skillPath": "skills/cloud/google-cloud-recipe-auth/SKILL.md",
+      "source": "google/skills",
+      "sourceType": "github"
+    },
+    "google-cloud-recipe-onboarding": {
+      "commit": "1e8630bf5fe8696d46c786df52b66ad46bb7220c",
+      "computedHash": "d15545e671de267f58d0aa510729077bd47d5359580e340e8245b12f2aa59923",
+      "skillPath": "skills/cloud/google-cloud-recipe-onboarding/SKILL.md",
+      "source": "google/skills",
+      "sourceType": "github"
+    },
+    "google-cloud-solution-architecture": {
+      "commit": "1e8630bf5fe8696d46c786df52b66ad46bb7220c",
+      "computedHash": "0535b92d251e07620e9738d3385b5ec80d62e9f0799e87e00ab80b42beaff03a",
+      "skillPath": "skills/cloud/google-cloud-solution-architecture/SKILL.md",
+      "source": "google/skills",
+      "sourceType": "github"
+    },
+    "google-cloud-waf-cost-optimization": {
+      "commit": "1e8630bf5fe8696d46c786df52b66ad46bb7220c",
+      "computedHash": "5a54ced1affa4325478eca49afcbfce868ab2ccb43172b189698a005da0e34c8",
+      "skillPath": "skills/cloud/google-cloud-waf-cost-optimization/SKILL.md",
+      "source": "google/skills",
+      "sourceType": "github"
+    },
+    "google-cloud-waf-security": {
+      "commit": "1e8630bf5fe8696d46c786df52b66ad46bb7220c",
+      "computedHash": "3baca604eced75e1d423576a881ad8992683eed6c6c489560874d5aacf84f689",
+      "skillPath": "skills/cloud/google-cloud-waf-security/SKILL.md",
+      "source": "google/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

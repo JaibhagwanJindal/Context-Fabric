@@ -71,7 +71,7 @@ flowchart TB
 
 ## Technology Stack
 
-- **Frontend:** Next.js 15 App Router, JavaScript, Tailwind CSS, Lucide Icons
+- **Frontend:** Next.js 16 App Router (`16.5.3`), JavaScript, Tailwind CSS v4, Lucide Icons
 - **Backend:** Next.js API Routes (Node.js runtime), centralized authorization & retrieval services
 - **AI:** Official Google Gen AI SDK (`@google/genai`), configurable `GEMINI_MODEL`
 - **Persistence & Auth:** Google Cloud Firestore + Firebase Authentication + Firebase Admin SDK (with an explicitly labelled local Demo Mode when cloud credentials are not configured)
@@ -106,6 +106,9 @@ flowchart TB
 │   └── storage/               # FirestoreRepository, FileDemoRepository, MemoryRepository
 ├── scripts/seed.mjs           # Standalone CLI seed script
 ├── tests/                     # Node test runner automated authorization & isolation tests
+├── PROJECT_SCOPE.md           # Sprint MVP scope & out-of-scope contract
+├── DECISIONS.md               # Confirmed architecture decisions vs pending configuration
+├── PRODUCT_STRATEGY.md        # Master post-MVP product strategy & 6-layer platform vision
 ├── .env.example
 ├── Dockerfile
 ├── .dockerignore
@@ -152,7 +155,7 @@ npm run seed
 
 ## Automated Tests
 
-Run the automated authorization and Gemini isolation test suites:
+Run the automated authorization and Gemini isolation test suites (`9/9` passing):
 ```bash
 npm test
 ```
@@ -165,7 +168,7 @@ Tests verify:
 6. Denial of unauthorized context promotion (sibling, unrelated, cross-owner).
 7. Successful owner-approved promotion with provenance metadata.
 8. Preservation of the original source context entry.
-9. Verification that `ContextChatService` never includes `client-b` secrets in Gemini payloads.
+9. Verification that `ContextChatService` isolates `client-b` and `freetools` from Gemini payloads, respects `GEMINI_MODEL`, and handles missing keys, timeouts, and upstream errors gracefully (via stubbed Gemini client in unit tests).
 
 ---
 

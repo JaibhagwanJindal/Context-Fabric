@@ -140,6 +140,9 @@ export default function ContextLockPage() {
         }),
       });
       await loadData();
+      setProbeResult(
+        `Backend Context Lock intercepted unauthorized request for "${restrictedCtx.path}" and recorded a security denial event.`
+      );
     } catch (err) {
       // Even if Gemini key isn't set, retrieval + probe audit still executes first; refresh audit list
       await loadData();
