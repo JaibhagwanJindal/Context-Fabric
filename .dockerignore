@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+.demo-data
+.context-fabric-demo
+*.log
+npm-debug.log*
+tests
+README.md
+.DS_Store

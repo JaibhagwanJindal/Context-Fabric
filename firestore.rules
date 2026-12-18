@@ -1,0 +1,58 @@
+rules_version = '2';
+
+// Context Fabric Firestore Security Rules
+//
+// Security Model:
+// All privileged context retrieval, Context Lock enforcement, inheritance resolution,
+// session issuance, promotion approvals, and audit logging happen exclusively on the
+// server via Firebase Admin SDK (which bypasses client rules safely after verifying
+// Firebase ID tokens and enforcing Context Lock authorization).
+//
+// Direct client SDK access to sensitive collections is denied by default so browsers
+// cannot bypass server-side Context Lock, sibling isolation, or promotion provenance.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(ownerId) {
+      return isAuthenticated() && request.auth.uid == ownerId;
+    }
+
+    // Users can only read/update their own profile document; never list other users.
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId);
+      allow delete: if false;
+    }
+
+    // Context hierarchy, entries, sessions, promotions, and audit logs MUST be accessed
+    // through Next.js server-side API routes that enforce Context Lock boundaries.
+    match /contexts/{contextId} {
+      allow read, write: if false;
+    }
+
+    match /contextEntries/{entryId} {
+      allow read, write: if false;
+    }
+
+    match /sessions/{sessionId} {
+      allow read, write: if false;
+    }
+
+    match /promotionRequests/{requestId} {
+      allow read, write: if false;
+    }
+
+    match /auditEvents/{eventId} {
+      allow read, write: if false;
+    }
+
+    // Default deny for any unmatched collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

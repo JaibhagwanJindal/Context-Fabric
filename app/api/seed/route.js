@@ -1,0 +1,26 @@
+import { NextResponse } from 'next/server';
+import { requireAuthenticatedOwner } from '@/lib/auth/requestAuth.mjs';
+import { getRepository } from '@/lib/storage/repository.mjs';
+import { seedOwnerDemoWorkspace } from '@/lib/seed/demoData.mjs';
+import { handleApiError } from '@/lib/http/apiResponse.mjs';
+
+export async function POST(request) {
+  try {
+    const owner = await requireAuthenticatedOwner(request);
+    let body = {};
+    try {
+      body = await request.json();
+    } catch {
+      body = {};
+    }
+
+    const repo = getRepository();
+    const result = await seedOwnerDemoWorkspace(repo, owner, {
+      force: Boolean(body.force),
+    });
+
+    return NextResponse.json(result);
+  } catch (err) {
+    return handleApiError(err);
+  }
+}

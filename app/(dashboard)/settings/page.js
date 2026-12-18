@@ -1,0 +1,169 @@
+'use client';
+
+import React, { useState } from 'react';
+import { Settings, Database, Cpu, ShieldCheck, Sparkles } from 'lucide-react';
+import { useAuth } from '@/components/providers/AuthProvider';
+
+export default function SettingsPage() {
+  const { user, system, apiFetch, refreshAuth } = useAuth();
+  const [seeding, setSeeding] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  const handleSeed = async (force = false) => {
+    setSeeding(true);
+    setMessage('');
+    setError('');
+    try {
+      const res = await apiFetch('/api/seed', {
+        method: 'POST',
+        body: JSON.stringify({ force }),
+      });
+      setMessage(
+        res.seeded
+          ? `Seeded ${res.contextCount} contexts and ${res.entryCount} entries.`
+          : `Workspace already contains ${res.contextCount} contexts.`
+      );
+      await refreshAuth();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSeeding(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-xl font-semibold tracking-tight text-navy-900">
+          Settings &amp; Environment Diagnostics
+        </h1>
+        <p className="text-sm text-slate-600 mt-0.5">
+          Live server runtime configuration for Firestore, Firebase Authentication, Gemini API, and Google Cloud Logging.
+        </p>
+      </div>
+
+      {message && (
+        <div className="rounded-md border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs text-teal-800">
+          {message}
+        </div>
+      )}
+      {error && (
+        <div className="rounded-md border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-800">
+          {error}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+          <h2 className="text-sm font-semibold text-navy-900 flex items-center gap-2">
+            <Database className="h-4 w-4 text-indigo-600" />
+            Persistence &amp; Auth Configuration
+          </h2>
+          <dl className="divide-y divide-slate-100 text-xs">
+            <ConfigRow
+              label="Active Storage Mode"
+              value={system?.storageMode?.toUpperCase() || 'UNKNOWN'}
+              badge={system?.storageMode === 'firestore' ? 'teal' : 'amber'}
+            />
+            <ConfigRow
+              label="Firebase Admin / Firestore"
+              value={system?.firestoreConfigured ? 'Configured' : 'Not Configured'}
+              badge={system?.firestoreConfigured ? 'teal' : 'slate'}
+            />
+            <ConfigRow
+              label="Firebase Web Auth"
+              value={system?.firebaseClientConfigured ? 'Configured' : 'Not Configured'}
+              badge={system?.firebaseClientConfigured ? 'teal' : 'slate'}
+            />
+            <ConfigRow
+              label="Runtime Environment"
+              value={system?.environment === 'cloud-run' ? 'Google Cloud Run' : 'Local Node.js'}
+            />
+            <ConfigRow
+              label="Cloud Logging"
+              value={system?.cloudLoggingEnabled ? 'Enabled (JSON stdout)' : 'Security warnings only'}
+            />
+          </dl>
+        </div>
+
+        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+          <h2 className="text-sm font-semibold text-navy-900 flex items-center gap-2">
+            <Cpu className="h-4 w-4 text-teal-600" />
+            Gemini &amp; Owner Profile
+          </h2>
+          <dl className="divide-y divide-slate-100 text-xs">
+            <ConfigRow
+              label="Gemini API Key (Server)"
+              value={system?.geminiConfigured ? 'Configured (Hidden)' : 'Missing GEMINI_API_KEY'}
+              badge={system?.geminiConfigured ? 'teal' : 'rose'}
+            />
+            <ConfigRow
+              label="Configured GEMINI_MODEL"
+              value={system?.geminiModel || 'gemini-2.5-flash'}
+            />
+            <ConfigRow label="Authenticated Owner ID" value={user?.uid || '—'} />
+            <ConfigRow label="Owner Email" value={user?.email || '—'} />
+            <ConfigRow label="Auth Provider" value={user?.authProvider || '—'} />
+          </dl>
+        </div>
+      </div>
+
+      <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="text-sm font-semibold text-navy-900 flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-indigo-600" />
+            Demonstration Hierarchy Seed
+          </div>
+          <p className="text-xs text-slate-600">
+            Ensures the canonical demonstration contexts (<code className="font-mono">core</code>,{' '}
+            <code className="font-mono">core/personal</code>,{' '}
+            <code className="font-mono">core/trivora/client-a</code>,{' '}
+            <code className="font-mono">core/trivora/client-b</code>,{' '}
+            <code className="font-mono">core/raimo</code>,{' '}
+            <code className="font-mono">core/freetools</code>,{' '}
+            <code className="font-mono">core/research</code>) exist for the current owner.
+          </p>
+        </div>
+        <button
+          onClick={() => handleSeed(true)}
+          disabled={seeding}
+          className="shrink-0 inline-flex items-center gap-1.5 rounded-md bg-navy-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-navy-800 disabled:opacity-50"
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+          {seeding ? 'Seeding...' : 'Ensure Demo Seed Exists'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ConfigRow({ label, value, badge = null }) {
+  const styles = {
+    teal: 'bg-teal-50 text-teal-800 border-teal-200',
+    amber: 'bg-amber-50 text-amber-800 border-amber-200',
+    rose: 'bg-rose-50 text-rose-800 border-rose-200',
+    slate: 'bg-slate-100 text-slate-700 border-slate-200',
+  };
+
+  return (
+    <div className="py-2.5 flex items-center justify-between gap-4">
+      <dt className="text-slate-500">{label}</dt>
+      <dd>
+        {badge ? (
+          <span
+            className={`rounded border px-2 py-0.5 font-mono text-[11px] font-semibold ${
+              styles[badge]
+            }`}
+          >
+            {value}
+          </span>
+        ) : (
+          <span className="font-mono text-[11px] font-medium text-navy-900">
+            {value}
+          </span>
+        )}
+      </dd>
+    </div>
+  );
+}
