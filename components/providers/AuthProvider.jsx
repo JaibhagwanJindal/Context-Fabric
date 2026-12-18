@@ -10,6 +10,7 @@ import React, {
 import {
   getFirebaseClientAuth,
   isFirebaseClientConfigured,
+  setRuntimeFirebaseConfig,
   signOutFirebase,
   subscribeFirebaseAuth,
 } from '@/lib/firebase/client.mjs';
@@ -21,6 +22,9 @@ export function AuthProvider({ children }) {
   const [system, setSystem] = useState(null);
   const [loading, setLoading] = useState(true);
   const [firebaseUser, setFirebaseUser] = useState(null);
+  const [firebaseReady, setFirebaseReady] = useState(() =>
+    isFirebaseClientConfigured()
+  );
 
   const getAuthHeaders = useCallback(async () => {
     const headers = {};
@@ -67,6 +71,10 @@ export function AuthProvider({ children }) {
     try {
       const sysRes = await fetch('/api/system/status');
       const sysData = await sysRes.json().catch(() => null);
+      if (sysData?.firebaseClientConfig) {
+        setRuntimeFirebaseConfig(sysData.firebaseClientConfig);
+        setFirebaseReady(true);
+      }
       setSystem(sysData);
 
       const meData = await apiFetch('/api/auth/me');
@@ -80,14 +88,14 @@ export function AuthProvider({ children }) {
   }, [apiFetch]);
 
   useEffect(() => {
-    if (isFirebaseClientConfigured()) {
+    if (firebaseReady || isFirebaseClientConfigured()) {
       const unsub = subscribeFirebaseAuth((fbUser) => {
         setFirebaseUser(fbUser);
       });
       return () => unsub();
     }
     return undefined;
-  }, []);
+  }, [firebaseReady]);
 
   useEffect(() => {
     refreshAuth();

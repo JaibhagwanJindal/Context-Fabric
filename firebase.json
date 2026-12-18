@@ -1,0 +1,14 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Context Fabric",
+        "supportEmail": "devstar4702@gcplab.me"
+      }
+    }
+  }
+}

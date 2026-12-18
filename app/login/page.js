@@ -72,7 +72,9 @@ export default function LoginPage() {
     }
   };
 
-  const firebaseEnabled = isFirebaseClientConfigured();
+  const firebaseEnabled = Boolean(
+    system?.firebaseClientConfigured || isFirebaseClientConfigured()
+  );
   const demoAllowed = system?.storageMode === 'demo';
 
   return (
