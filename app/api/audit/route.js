@@ -13,7 +13,7 @@ export async function GET(request) {
       ? Math.min(Math.max(limitParam, 1), 250)
       : 100;
 
-    const service = new AuditService(getRepository());
+    const service = new AuditService(getRepository(owner));
     const events = await service.listByOwner(owner.uid, limit);
     return NextResponse.json({ events });
   } catch (err) {

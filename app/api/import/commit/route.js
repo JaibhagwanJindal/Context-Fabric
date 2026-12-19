@@ -8,7 +8,7 @@ export async function POST(request) {
   try {
     const owner = await requireAuthenticatedOwner(request);
     const body = await request.json();
-    const service = new ImportService(getRepository());
+    const service = new ImportService(getRepository(owner));
     const result = await service.commitImport({
       ownerId: owner.uid,
       destinationContextId: body.destinationContextId,

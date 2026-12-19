@@ -8,7 +8,7 @@ export async function GET(request, { params }) {
   try {
     const owner = await requireAuthenticatedOwner(request);
     const { contextId } = await params;
-    const service = new ContextService(getRepository());
+    const service = new ContextService(getRepository(owner));
     const context = await service.getContextDetails(owner.uid, contextId);
     return NextResponse.json({ context });
   } catch (err) {
@@ -21,7 +21,7 @@ export async function PATCH(request, { params }) {
     const owner = await requireAuthenticatedOwner(request);
     const { contextId } = await params;
     const body = await request.json();
-    const service = new ContextService(getRepository());
+    const service = new ContextService(getRepository(owner));
     const updated = await service.updateContextSettings({
       ownerId: owner.uid,
       contextId,
@@ -40,7 +40,7 @@ export async function DELETE(request, { params }) {
   try {
     const owner = await requireAuthenticatedOwner(request);
     const { contextId } = await params;
-    const service = new ContextService(getRepository());
+    const service = new ContextService(getRepository(owner));
     const result = await service.deleteContext({
       ownerId: owner.uid,
       contextId,

@@ -8,7 +8,7 @@ export async function POST(request) {
   try {
     const owner = await requireAuthenticatedOwner(request);
     const body = await request.json();
-    const service = new ExportService(getRepository());
+    const service = new ExportService(getRepository(owner));
     const exported = await service.exportData({
       ownerId: owner.uid,
       ownerEmail: owner.email,

@@ -1,28 +1,30 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Database, Cpu, ShieldCheck, Sparkles } from 'lucide-react';
+import { Database, Cpu, ShieldCheck, Sparkles, RotateCcw } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 
 export default function SettingsPage() {
-  const { user, system, apiFetch, refreshAuth } = useAuth();
+  const { user, system, isDemoSession, apiFetch, refreshAuth } = useAuth();
   const [seeding, setSeeding] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  const handleSeed = async (force = false) => {
+  const handleSeed = async (options = {}) => {
     setSeeding(true);
     setMessage('');
     setError('');
     try {
       const res = await apiFetch('/api/seed', {
         method: 'POST',
-        body: JSON.stringify({ force }),
+        body: JSON.stringify(options),
       });
       setMessage(
-        res.seeded
-          ? `Seeded ${res.contextCount} contexts and ${res.entryCount} entries.`
-          : `Workspace already contains ${res.contextCount} contexts.`
+        res.reset
+          ? `Demo workspace reset cleanly (${res.contextCount} contexts and ${res.entryCount} entries restored).`
+          : res.seeded
+            ? `Seeded ${res.contextCount} contexts and ${res.entryCount} entries.`
+            : `Workspace already contains ${res.contextCount} contexts.`
       );
       await refreshAuth();
     } catch (err) {
@@ -62,9 +64,20 @@ export default function SettingsPage() {
           </h2>
           <dl className="divide-y divide-slate-800 text-xs">
             <ConfigRow
+              label="Session Boundary"
+              value={isDemoSession ? 'ISOLATED DEMO SANDBOX' : 'PRODUCTION OWNER'}
+              badge={isDemoSession ? 'amber' : 'emerald'}
+            />
+            <ConfigRow
               label="Active Storage Mode"
-              value={system?.storageMode?.toUpperCase() || 'UNKNOWN'}
-              badge={system?.storageMode === 'firestore' ? 'emerald' : 'amber'}
+              value={
+                isDemoSession
+                  ? system?.storageMode === 'firestore'
+                    ? 'DEMO SANDBOX (ISOLATED)'
+                    : 'LOCAL DEMO'
+                  : system?.storageMode?.toUpperCase() || 'UNKNOWN'
+              }
+              badge={isDemoSession || system?.storageMode !== 'firestore' ? 'amber' : 'emerald'}
             />
             <ConfigRow
               label="Firebase Admin / Firestore"
@@ -125,14 +138,26 @@ export default function SettingsPage() {
             <code className="font-mono text-emerald-300">core/research</code>) exist for the current owner.
           </p>
         </div>
-        <button
-          onClick={() => handleSeed(true)}
-          disabled={seeding}
-          className="shrink-0 inline-flex items-center gap-1.5 rounded-md bg-gradient-to-r from-teal-600 to-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:from-teal-500 hover:to-emerald-500 disabled:opacity-50"
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          {seeding ? 'Seeding...' : 'Ensure Demo Seed Exists'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {isDemoSession && (
+            <button
+              onClick={() => handleSeed({ reset: true })}
+              disabled={seeding}
+              className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-950/50 px-3.5 py-2 text-xs font-medium text-amber-200 hover:bg-amber-900/50 disabled:opacity-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {seeding ? 'Resetting...' : 'Reset Demo Workspace'}
+            </button>
+          )}
+          <button
+            onClick={() => handleSeed({ force: true })}
+            disabled={seeding}
+            className="inline-flex items-center gap-1.5 rounded-md bg-gradient-to-r from-teal-600 to-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:from-teal-500 hover:to-emerald-500 disabled:opacity-50"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            {seeding ? 'Seeding...' : 'Ensure Demo Seed Exists'}
+          </button>
+        </div>
       </div>
     </div>
   );

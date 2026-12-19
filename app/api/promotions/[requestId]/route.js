@@ -9,7 +9,7 @@ export async function PATCH(request, { params }) {
     const owner = await requireAuthenticatedOwner(request);
     const { requestId } = await params;
     const body = await request.json();
-    const service = new PromotionService(getRepository());
+    const service = new PromotionService(getRepository(owner));
     const result = await service.reviewProposal({
       ownerId: owner.uid,
       requestId,

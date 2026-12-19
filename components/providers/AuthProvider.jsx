@@ -91,6 +91,10 @@ export function AuthProvider({ children }) {
     if (firebaseReady || isFirebaseClientConfigured()) {
       const unsub = subscribeFirebaseAuth((fbUser) => {
         setFirebaseUser(fbUser);
+        if (fbUser) {
+          // Ensure any prior demo session cookie is cleared once a real Firebase user signs in
+          fetch('/api/auth/demo', { method: 'DELETE' }).catch(() => {});
+        }
       });
       return () => unsub();
     }
@@ -102,15 +106,19 @@ export function AuthProvider({ children }) {
   }, [refreshAuth, firebaseUser]);
 
   const signInDemo = useCallback(
-    async (userId = 'owner-demo-1') => {
+    async (userId = undefined) => {
+      // Never mix an active Firebase session with a passwordless demo session
+      await signOutFirebase().catch(() => {});
+      setFirebaseUser(null);
+
       const res = await fetch('/api/auth/demo', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId }),
+        body: JSON.stringify(userId ? { userId } : {}),
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Demo sign-in failed');
+        throw new Error(data.error || 'Demo sign-in could not be started.');
       }
       await refreshAuth();
       return data;
@@ -125,12 +133,15 @@ export function AuthProvider({ children }) {
     setFirebaseUser(null);
   }, []);
 
+  const isDemoSession = Boolean(user?.isDemo || user?.authProvider === 'demo');
+
   return (
     <AuthContext.Provider
       value={{
         user,
         system,
         loading,
+        isDemoSession,
         apiFetch,
         getAuthHeaders,
         refreshAuth,

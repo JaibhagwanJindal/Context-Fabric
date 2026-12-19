@@ -14,7 +14,21 @@ export async function POST(request) {
       body = {};
     }
 
-    const repo = getRepository();
+    const repo = getRepository(owner);
+
+    // Demo sessions may reset ONLY their own isolated sandbox workspace cleanly.
+    if (body.reset === true) {
+      if (!owner.isDemo && owner.authProvider !== 'demo') {
+        return NextResponse.json(
+          { error: 'Workspace reset is only available in isolated Demo Mode sessions.' },
+          { status: 403 }
+        );
+      }
+      await repo.deleteOwnerData(owner.uid);
+      const result = await seedOwnerDemoWorkspace(repo, owner, { force: true });
+      return NextResponse.json({ ...result, reset: true });
+    }
+
     const result = await seedOwnerDemoWorkspace(repo, owner, {
       force: Boolean(body.force),
     });

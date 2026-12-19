@@ -8,7 +8,7 @@ export async function POST(request) {
   try {
     const owner = await requireAuthenticatedOwner(request);
     const contentType = request.headers.get('content-type') || '';
-    const service = new ImportService(getRepository());
+    const service = new ImportService(getRepository(owner));
 
     if (contentType.includes('multipart/form-data')) {
       const formData = await request.formData();

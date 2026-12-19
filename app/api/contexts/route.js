@@ -7,7 +7,7 @@ import { handleApiError } from '@/lib/http/apiResponse.mjs';
 export async function GET(request) {
   try {
     const owner = await requireAuthenticatedOwner(request);
-    const service = new ContextService(getRepository());
+    const service = new ContextService(getRepository(owner));
     const contexts = await service.listOwnerHierarchy(owner.uid);
     return NextResponse.json({ contexts });
   } catch (err) {
@@ -19,7 +19,7 @@ export async function POST(request) {
   try {
     const owner = await requireAuthenticatedOwner(request);
     const body = await request.json();
-    const service = new ContextService(getRepository());
+    const service = new ContextService(getRepository(owner));
     const created = await service.createContext({
       ownerId: owner.uid,
       parentId: body.parentId || null,

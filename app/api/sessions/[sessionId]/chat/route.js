@@ -9,7 +9,7 @@ export async function POST(request, { params }) {
     const owner = await requireAuthenticatedOwner(request);
     const { sessionId } = await params;
     const body = await request.json();
-    const chatService = new ContextChatService(getRepository());
+    const chatService = new ContextChatService(getRepository(owner));
     const result = await chatService.sendMessage({
       ownerId: owner.uid,
       sessionId,

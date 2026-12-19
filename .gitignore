@@ -19,9 +19,10 @@ node_modules/
 .env*.local
 !.env.example
 
-# Local demo state
+# Local demo state & private test credentials
 .context-fabric-demo/
 .demo-data/
+.local-test-credentials.json
 
 # Logs
 npm-debug.log*

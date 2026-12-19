@@ -38,7 +38,7 @@ const NAV_ITEMS = [
 export function AppShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, system, signOut, signInDemo } = useAuth();
+  const { user, system, isDemoSession, signOut, signInDemo } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleSignOut = async () => {
@@ -46,7 +46,8 @@ export function AppShell({ children }) {
     router.push('/login');
   };
 
-  const isDemoStorage = system?.storageMode === 'demo';
+  const isLocalDemoStorage = system?.storageMode === 'demo';
+  const showDemoIndicator = Boolean(isDemoSession || isLocalDemoStorage);
 
   const SidebarContent = (
     <div className="flex h-full flex-col bg-[#0b111e] border-r border-slate-800/80">
@@ -122,12 +123,12 @@ export function AppShell({ children }) {
             </span>
             <span
               className={`font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded border ${
-                isDemoStorage
+                showDemoIndicator
                   ? 'bg-amber-950/70 text-amber-300 border-amber-500/30'
                   : 'bg-emerald-950/70 text-emerald-300 border-emerald-500/30'
               }`}
             >
-              {isDemoStorage ? 'DEMO MODE' : 'FIRESTORE'}
+              {showDemoIndicator ? 'DEMO MODE' : 'FIRESTORE'}
             </span>
           </div>
           <div className="flex items-center justify-between">
@@ -207,7 +208,12 @@ export function AppShell({ children }) {
             </div>
 
             <div className="flex items-center gap-2">
-              {isDemoStorage && user && (
+              {showDemoIndicator && (
+                <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-950/60 px-2 py-1 text-[10px] font-mono font-semibold text-amber-300">
+                  DEMO MODE
+                </span>
+              )}
+              {isLocalDemoStorage && user && (
                 <button
                   onClick={() =>
                     signInDemo(
@@ -238,20 +244,34 @@ export function AppShell({ children }) {
           </div>
         </header>
 
-        {isDemoStorage && (
-          <div className="border-b border-amber-500/20 bg-amber-950/30 px-4 sm:px-6 py-2 text-xs text-amber-200/90 flex items-center justify-between gap-3">
+        {showDemoIndicator && (
+          <div className="border-b border-amber-500/25 bg-amber-950/35 px-4 sm:px-6 py-2 text-xs text-amber-200/90 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" />
               <span>
-                <strong className="text-amber-200">Local Demo Mode Active</strong> (cloud Firestore credentials not configured). Server-side Context Lock, isolation, import/export boundaries, and promotion rules remain strictly enforced.
+                <strong className="text-amber-200">
+                  {isLocalDemoStorage ? 'Local Demo Mode Active' : 'DEMO MODE — Isolated Sandbox'}
+                </strong>{' '}
+                {isLocalDemoStorage
+                  ? '(cloud Firestore credentials not configured). Server-side Context Lock, isolation, import/export boundaries, and promotion rules remain strictly enforced.'
+                  : 'Demo data is physically separated from real user accounts while full server-side Context Lock, import/export boundaries, and promotion rules remain strictly enforced.'}
               </span>
             </div>
-            <Link
-              href="/settings"
-              className="shrink-0 font-medium text-emerald-300 underline hover:text-emerald-200"
-            >
-              Diagnostics
-            </Link>
+            <div className="flex items-center gap-3 shrink-0">
+              <Link
+                href="/settings"
+                className="font-medium text-amber-200 underline hover:text-amber-100"
+              >
+                Reset / Info
+              </Link>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="font-medium text-emerald-300 underline hover:text-emerald-200"
+              >
+                Sign in with real account
+              </button>
+            </div>
           </div>
         )}
 

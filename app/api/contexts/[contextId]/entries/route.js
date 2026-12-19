@@ -9,7 +9,7 @@ export async function POST(request, { params }) {
     const owner = await requireAuthenticatedOwner(request);
     const { contextId } = await params;
     const body = await request.json();
-    const service = new ContextService(getRepository());
+    const service = new ContextService(getRepository(owner));
     const entry = await service.createEntry({
       ownerId: owner.uid,
       contextId,

@@ -8,7 +8,7 @@ export async function GET(request, { params }) {
   try {
     const owner = await requireAuthenticatedOwner(request);
     const { sessionId } = await params;
-    const service = new SessionService(getRepository());
+    const service = new SessionService(getRepository(owner));
     const data = await service.getSessionWithScope({
       ownerId: owner.uid,
       sessionId,
@@ -24,7 +24,7 @@ export async function PATCH(request, { params }) {
     const owner = await requireAuthenticatedOwner(request);
     const { sessionId } = await params;
     const body = await request.json();
-    const service = new SessionService(getRepository());
+    const service = new SessionService(getRepository(owner));
     if (body.action === 'clear') {
       const updated = await service.clearMessages({
         ownerId: owner.uid,
@@ -68,7 +68,7 @@ export async function DELETE(request, { params }) {
     const { sessionId } = await params;
     const url = new URL(request.url);
     const permanent = url.searchParams.get('permanent') === 'true';
-    const service = new SessionService(getRepository());
+    const service = new SessionService(getRepository(owner));
     if (permanent) {
       const result = await service.deleteSession({
         ownerId: owner.uid,

@@ -9,7 +9,7 @@ export async function PATCH(request, { params }) {
     const owner = await requireAuthenticatedOwner(request);
     const { entryId } = await params;
     const body = await request.json();
-    const service = new ContextService(getRepository());
+    const service = new ContextService(getRepository(owner));
     const entry = await service.updateEntry({
       ownerId: owner.uid,
       entryId,
@@ -28,7 +28,7 @@ export async function DELETE(request, { params }) {
   try {
     const owner = await requireAuthenticatedOwner(request);
     const { entryId } = await params;
-    const service = new ContextService(getRepository());
+    const service = new ContextService(getRepository(owner));
     const result = await service.deleteEntry({
       ownerId: owner.uid,
       entryId,

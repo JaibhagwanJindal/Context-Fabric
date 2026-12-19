@@ -7,7 +7,7 @@ import { handleApiError } from '@/lib/http/apiResponse.mjs';
 export async function GET(request) {
   try {
     const owner = await requireAuthenticatedOwner(request);
-    const repo = getRepository();
+    const repo = getRepository(owner);
     await repo.upsertUser({
       id: owner.uid,
       email: owner.email,
